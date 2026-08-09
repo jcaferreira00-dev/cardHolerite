@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>Holerite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-theme="light">
@@ -11,7 +14,10 @@
 
   <div class="topbar">
     <h1>Holerite</h1>
-    <button class="theme-btn" id="themeToggle" aria-label="Alternar tema">🌙</button>
+    <div class="topbar-actions">
+      <button class="theme-btn" id="btnTools" aria-label="Ferramentas"><span class="material-symbols-outlined">settings</span></button>
+      <button class="theme-btn" id="themeToggle" aria-label="Alternar tema"><span class="material-symbols-outlined" id="themeIcon">dark_mode</span></button>
+    </div>
   </div>
 
   <!-- CARD -->
@@ -33,7 +39,7 @@
       </div>
       <div class="card-row card-row-editable">
         <span>Base de cálculo do IR
-          <button type="button" class="reset-btn" id="resetBaseIR" title="Voltar ao valor calculado automaticamente">↺</button>
+          <button type="button" class="reset-btn" id="resetBaseIR" title="Voltar ao valor calculado automaticamente"><span class="material-symbols-outlined" style="font-size:13px">restart_alt</span></button>
         </span>
         <span class="card-row-input">
           <small>R$</small>
@@ -45,7 +51,7 @@
         <span class="card-row-value" id="decimoTerceiroTotal">R$ 0,00</span>
       </div>
     </div>
-    <button class="btn-primary" id="openModal">✏️ Personalizar cálculo</button>
+    <button class="btn-primary" id="openModal"><span class="material-symbols-outlined icn-inline">tune</span>Personalizar cálculo</button>
   </div>
 
   <p class="hint">Preencha os dados do mês para calcular. A Base de cálculo do IR vem preenchida automaticamente, mas pode ser editada no card acima em caso de divergência. As tabelas de IRRF, INSS e demais parâmetros ficam fixos no código.</p>
@@ -56,32 +62,32 @@
   <div class="sheet">
     <div class="sheet-header">
       <h2>Dados do holerite</h2>
-      <button class="sheet-close" id="closeModal">✕</button>
+      <button class="sheet-close" id="closeModal"><span class="material-symbols-outlined icn-sm">close</span></button>
     </div>
     <div class="sheet-body">
 
-      <div class="section-title">💰 Salário</div>
-      <p class="section-note">📌 Campos lembrados de um mês para o outro — clique para editar quando precisar.</p>
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">payments</span>Salário</div>
+      <p class="section-note">Campos lembrados de um mês para o outro — clique para editar quando precisar.</p>
       <div class="field">
-        <label>Salário base (R$) 📌</label>
+        <label>Salário base (R$)</label>
         <input type="number" id="salarioBase" step="0.01" placeholder="0,00">
       </div>
       <div class="grid2">
         <div class="field">
-          <label>Dias trabalhados 📌</label>
+          <label>Dias trabalhados</label>
           <input type="number" id="diasTrabalhados" step="1" placeholder="30">
         </div>
         <div class="field">
-          <label>Dependentes 📌</label>
+          <label>Dependentes</label>
           <input type="number" id="dependentes" step="1" placeholder="0">
         </div>
       </div>
       <div class="field">
-        <label>Domingos e feriados no mês 📌</label>
+        <label>Domingos e feriados no mês</label>
         <input type="number" id="domingosFeriados" step="1" placeholder="0">
       </div>
 
-      <div class="section-title">⏱️ Horas extras (quantidade de horas)</div>
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">schedule</span>Horas extras (quantidade de horas)</div>
       <div class="grid2">
         <div class="field">
           <label>HE 50%</label>
@@ -115,10 +121,10 @@
         <input type="number" id="horasAdNoturno" step="0.01" placeholder="0">
       </div>
 
-      <div class="section-title">🩺 Benefícios / Descontos fixos (R$)</div>
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">medical_services</span>Benefícios / Descontos fixos (R$)</div>
       <div class="grid2">
         <div class="field">
-          <label>Assistência odonto 📌</label>
+          <label>Assistência odonto</label>
           <input type="number" id="odonto" step="0.01" placeholder="0,00">
         </div>
         <div class="field">
@@ -132,43 +138,43 @@
           <input type="number" id="despesasMedicas" step="0.01" placeholder="0,00">
         </div>
         <div class="field">
-          <label>Refeição 📌</label>
+          <label>Refeição</label>
           <input type="number" id="refeicao" step="0.01" placeholder="0,00">
         </div>
       </div>
       <div class="field">
-        <label>Vale alimentação (%) 📌</label>
+        <label>Vale alimentação (%)</label>
         <input type="number" id="valeAlimentacaoPct" step="0.01" placeholder="10">
       </div>
 
-      <div class="section-title">⚙️ Opções do mês</div>
-      <p class="section-note">📌 Adiantamento, previdência e sindicato mantêm o estado marcado de um mês para o outro.</p>
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">toggle_on</span>Opções do mês</div>
+      <p class="section-note">Adiantamento, previdência e sindicato mantêm o estado marcado de um mês para o outro.</p>
       <div class="toggle-row">
-        <span>Descontar adiantamento (40% do salário) 📌</span>
+        <span>Descontar adiantamento (40% do salário)</span>
         <label class="switch"><input type="checkbox" id="ativarAdiantamento"><span class="slider"></span></label>
       </div>
       <div class="toggle-row">
-        <span>Descontar previdência privada (VGBL) 📌</span>
+        <span>Descontar previdência privada (VGBL)</span>
         <label class="switch"><input type="checkbox" id="ativarPrevPrivada"><span class="slider"></span></label>
       </div>
       <div class="toggle-row">
-        <span>Descontar mensalidade sindical 📌</span>
+        <span>Descontar mensalidade sindical</span>
         <label class="switch"><input type="checkbox" id="ativarSindicato"><span class="slider"></span></label>
       </div>
       <div class="field" id="sindicatoPctWrap" style="margin-top:10px; display:none;">
-        <label>Mensalidade sindical (%) 📌</label>
+        <label>Mensalidade sindical (%)</label>
         <input type="number" id="sindicatoPct" step="0.01" placeholder="0">
       </div>
 
-      <div class="section-title">🎁 13º salário (ano)</div>
-      <p class="section-note">📌 Preencha com o valor líquido recebido em cada parcela. Não entra no líquido do mês — fica só como registro para o fechamento anual.</p>
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">redeem</span>13º salário (ano)</div>
+      <p class="section-note">Preencha com o valor líquido recebido em cada parcela. Não entra no líquido do mês — fica só como registro para o fechamento anual.</p>
       <div class="grid2">
         <div class="field">
-          <label>1ª parcela (20/nov) 📌</label>
+          <label>1ª parcela (20/nov)</label>
           <input type="number" id="decimoTerceiroParcela1" step="0.01" placeholder="0,00">
         </div>
         <div class="field">
-          <label>2ª parcela (15/dez) 📌</label>
+          <label>2ª parcela (15/dez)</label>
           <input type="number" id="decimoTerceiroParcela2" step="0.01" placeholder="0,00">
         </div>
       </div>
@@ -193,6 +199,60 @@
   </div>
 </div>
 
+<!-- FERRAMENTAS -->
+<div class="overlay" id="toolsOverlay">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2>Ferramentas</h2>
+      <button class="sheet-close" id="closeTools"><span class="material-symbols-outlined icn-sm">close</span></button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">cloud</span>Sincronização</div>
+      <p class="section-note" id="syncStatusText">Seus dados estão salvos só neste aparelho.</p>
+      <button class="btn-primary" id="btnAuthAction" style="margin-bottom:18px">Entrar / criar conta</button>
+
+      <div class="section-title"><span class="material-symbols-outlined icn-sm">download</span>Dados</div>
+      <p class="section-note">Exporte um backup dos seus dados fixos ou apague tudo o que está salvo.</p>
+      <div class="btn-row" style="margin-bottom:18px">
+        <button class="btn-secondary" id="btnExportar">Exportar</button>
+        <button class="btn-danger" id="btnExcluir">Excluir dados</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="overlay" id="authOverlay">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2 id="authTitle">Entrar</h2>
+      <button class="sheet-close" id="closeAuth"><span class="material-symbols-outlined icn-sm">close</span></button>
+    </div>
+    <div class="sheet-body">
+      <div class="btn-row" style="margin-bottom:16px">
+        <button class="btn-secondary" id="authModeLogin" style="background:var(--verde); color:#fff; border-color:var(--verde);">Entrar</button>
+        <button class="btn-secondary" id="authModeSignup">Criar conta</button>
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="authSenha" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <p class="section-note" id="authError" style="display:none; color:var(--danger);"></p>
+    </div>
+    <div class="sheet-footer" style="flex-direction:column; gap:10px;">
+      <button class="btn-confirm" id="authSubmit" style="width:100%">Entrar</button>
+      <button class="btn-secondary" id="authSkip" style="width:100%">Usar apenas neste aparelho</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="cloud-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

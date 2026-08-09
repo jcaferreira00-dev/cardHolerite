@@ -56,7 +56,7 @@ function calcINSS(baseProventos){
 /* =========================================================
    PERSISTÊNCIA DOS CAMPOS FIXOS
    ========================================================= */
-function salvarCamposFixos(){
+function coletarDadosFixos(){
   const dados = {};
   FIXED_FIELD_IDS.forEach(id => {
     dados[id] = document.getElementById(id).value;
@@ -64,24 +64,42 @@ function salvarCamposFixos(){
   FIXED_TOGGLE_IDS.forEach(id => {
     dados[id] = document.getElementById(id).checked;
   });
+  return dados;
+}
+
+function aplicarDadosFixos(dados){
+  if (!dados) return;
+  FIXED_FIELD_IDS.forEach(id => {
+    if (dados[id] !== undefined && dados[id] !== '') {
+      document.getElementById(id).value = dados[id];
+    }
+  });
+  FIXED_TOGGLE_IDS.forEach(id => {
+    if (dados[id] !== undefined) {
+      document.getElementById(id).checked = dados[id];
+    }
+  });
+  document.getElementById('sindicatoPctWrap').style.display =
+    document.getElementById('ativarSindicato').checked ? 'block' : 'none';
+}
+
+function salvarCamposFixos(){
+  const dados = coletarDadosFixos();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+  if (CURRENT_UID && window.CloudSync){
+    SUPPRESS_NEXT_SNAPSHOT = true;
+    window.CloudSync.salvarNaNuvem(CURRENT_UID, dados).catch(e => {
+      console.warn('Falha ao sincronizar:', e);
+      setSyncIcon('erro');
+    });
+  }
 }
 
 function carregarCamposFixos(){
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return;
   try {
-    const dados = JSON.parse(raw);
-    FIXED_FIELD_IDS.forEach(id => {
-      if (dados[id] !== undefined && dados[id] !== '') {
-        document.getElementById(id).value = dados[id];
-      }
-    });
-    FIXED_TOGGLE_IDS.forEach(id => {
-      if (dados[id] !== undefined) {
-        document.getElementById(id).checked = dados[id];
-      }
-    });
+    aplicarDadosFixos(JSON.parse(raw));
   } catch (e) {
     console.warn('Não foi possível carregar os campos fixos salvos.', e);
   }
@@ -285,12 +303,13 @@ FIXED_TOGGLE_IDS.forEach(id => {
 
 // ---- Tema claro/escuro ----
 const themeBtn = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
 
 themeBtn.addEventListener('click', () => {
   const root = document.body;
   const isDark = root.getAttribute('data-theme') === 'dark';
   root.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  themeBtn.textContent = isDark ? '🌙' : '☀️';
+  themeIcon.textContent = isDark ? 'dark_mode' : 'light_mode';
 });
 
 // ---- Inicializar ----
@@ -299,3 +318,177 @@ carregarCamposFixos();
 document.getElementById('sindicatoPctWrap').style.display =
   document.getElementById('ativarSindicato').checked ? 'block' : 'none';
 calcular();
+
+/* =========================================================
+   SINCRONIZAÇÃO NA NUVEM (Firebase)
+   ========================================================= */
+let CURRENT_UID = null;
+let CURRENT_USER_EMAIL = null;
+let SUPPRESS_NEXT_SNAPSHOT = false;
+let AUTH_MODE = 'login';
+
+const toolsOverlay = document.getElementById('toolsOverlay');
+const authOverlay = document.getElementById('authOverlay');
+const btnTools = document.getElementById('btnTools');
+const syncStatusText = document.getElementById('syncStatusText');
+const btnAuthAction = document.getElementById('btnAuthAction');
+
+function setSyncIcon(mode){
+  if (mode === 'synced'){
+    btnTools.classList.add('synced');
+  } else {
+    btnTools.classList.remove('synced');
+  }
+}
+
+function abrirTools(){ toolsOverlay.classList.add('open'); atualizarTextoSync(); }
+function fecharTools(){ toolsOverlay.classList.remove('open'); }
+btnTools.addEventListener('click', abrirTools);
+document.getElementById('closeTools').addEventListener('click', fecharTools);
+toolsOverlay.addEventListener('click', (e) => { if (e.target === toolsOverlay) fecharTools(); });
+
+function atualizarTextoSync(){
+  if (CURRENT_UID){
+    syncStatusText.innerHTML = `Conectado como <b>${CURRENT_USER_EMAIL}</b>. Sincroniza automaticamente entre aparelhos.`;
+    btnAuthAction.textContent = 'Sair da conta';
+  } else {
+    syncStatusText.textContent = 'Seus dados estão salvos só neste aparelho.';
+    btnAuthAction.textContent = 'Entrar / criar conta';
+  }
+}
+
+btnAuthAction.addEventListener('click', () => {
+  if (CURRENT_UID){
+    if (window.CloudSync) window.CloudSync.logout();
+  } else {
+    fecharTools();
+    abrirAuth();
+  }
+});
+
+function abrirAuth(){
+  AUTH_MODE = 'login';
+  atualizarModoAuth();
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authSenha').value = '';
+  document.getElementById('authError').style.display = 'none';
+  authOverlay.classList.add('open');
+}
+function fecharAuth(){ authOverlay.classList.remove('open'); }
+document.getElementById('closeAuth').addEventListener('click', fecharAuth);
+authOverlay.addEventListener('click', (e) => { if (e.target === authOverlay) fecharAuth(); });
+document.getElementById('authSkip').addEventListener('click', fecharAuth);
+
+function atualizarModoAuth(){
+  const loginBtn = document.getElementById('authModeLogin');
+  const signupBtn = document.getElementById('authModeSignup');
+  const isLogin = AUTH_MODE === 'login';
+  loginBtn.style.background = isLogin ? 'var(--verde)' : 'var(--bg)';
+  loginBtn.style.color = isLogin ? '#fff' : 'var(--text)';
+  loginBtn.style.borderColor = isLogin ? 'var(--verde)' : 'var(--border)';
+  signupBtn.style.background = !isLogin ? 'var(--verde)' : 'var(--bg)';
+  signupBtn.style.color = !isLogin ? '#fff' : 'var(--text)';
+  signupBtn.style.borderColor = !isLogin ? 'var(--verde)' : 'var(--border)';
+  document.getElementById('authTitle').textContent = isLogin ? 'Entrar' : 'Criar conta';
+  document.getElementById('authSubmit').textContent = isLogin ? 'Entrar' : 'Criar conta';
+}
+document.getElementById('authModeLogin').addEventListener('click', () => { AUTH_MODE = 'login'; atualizarModoAuth(); });
+document.getElementById('authModeSignup').addEventListener('click', () => { AUTH_MODE = 'signup'; atualizarModoAuth(); });
+
+function traduzErroAuth(e){
+  const map = {
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/user-not-found': 'Usuário não encontrado.',
+    'auth/wrong-password': 'Senha incorreta.',
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/email-already-in-use': 'Esse e-mail já tem cadastro. Tente entrar.',
+    'auth/weak-password': 'Senha muito curta (mínimo 6 caracteres).',
+  };
+  return map[e && e.code] || 'Não foi possível autenticar. Tente novamente.';
+}
+
+document.getElementById('authSubmit').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const senha = document.getElementById('authSenha').value;
+  const errEl = document.getElementById('authError');
+  errEl.style.display = 'none';
+  if (!email || !senha){ errEl.textContent = 'Preencha e-mail e senha.'; errEl.style.display = 'block'; return; }
+  if (!window.CloudSync){ errEl.textContent = 'Sincronização ainda carregando, tente de novo em instantes.'; errEl.style.display = 'block'; return; }
+  try{
+    if (AUTH_MODE === 'login') await window.CloudSync.login(email, senha);
+    else await window.CloudSync.cadastrar(email, senha);
+    fecharAuth();
+  }catch(e){
+    errEl.textContent = traduzErroAuth(e);
+    errEl.style.display = 'block';
+  }
+});
+
+window.addEventListener('cloudsync-pronto', () => {
+  window.CloudSync.onAuthStateChanged(async (user) => {
+    if (window.CloudSync.pararDeOuvir) window.CloudSync.pararDeOuvir();
+
+    if (user){
+      CURRENT_UID = user.uid;
+      CURRENT_USER_EMAIL = user.email;
+      setSyncIcon('synced');
+      atualizarTextoSync();
+
+      const nuvem = await window.CloudSync.buscarDaNuvem(user.uid).catch(() => null);
+      if (nuvem){
+        aplicarDadosFixos(nuvem);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nuvem));
+      } else {
+        // primeira vez logando: sobe o que já existia neste aparelho
+        window.CloudSync.salvarNaNuvem(user.uid, coletarDadosFixos()).catch(()=>{});
+      }
+      calcular();
+
+      window.CloudSync.ouvirMudancas(user.uid, (dados) => {
+        if (SUPPRESS_NEXT_SNAPSHOT){ SUPPRESS_NEXT_SNAPSHOT = false; return; }
+        aplicarDadosFixos(dados);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+        calcular();
+      });
+    } else {
+      CURRENT_UID = null;
+      CURRENT_USER_EMAIL = null;
+      setSyncIcon('local');
+      atualizarTextoSync();
+    }
+  });
+});
+
+/* =========================================================
+   EXPORTAR / EXCLUIR DADOS
+   ========================================================= */
+document.getElementById('btnExportar').addEventListener('click', () => {
+  const dados = coletarDadosFixos();
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const hoje = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `holerite-backup-${hoje}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('btnExcluir').addEventListener('click', () => {
+  if (!confirm('Isso vai apagar todos os dados fixos salvos (salário, dependentes, benefícios etc.) deste aparelho' + (CURRENT_UID ? ' e da nuvem' : '') + '. Essa ação não pode ser desfeita. Continuar?')) return;
+
+  localStorage.removeItem(STORAGE_KEY);
+  FIXED_FIELD_IDS.forEach(id => { document.getElementById(id).value = ''; });
+  FIXED_TOGGLE_IDS.forEach(id => { document.getElementById(id).checked = false; });
+  document.getElementById('sindicatoPctWrap').style.display = 'none';
+
+  if (CURRENT_UID && window.CloudSync){
+    SUPPRESS_NEXT_SNAPSHOT = true;
+    window.CloudSync.salvarNaNuvem(CURRENT_UID, {}).catch(() => {});
+  }
+
+  calcular();
+  fecharTools();
+});
