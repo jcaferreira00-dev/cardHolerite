@@ -18,7 +18,7 @@ const CESTA_ALIMENTOS    = 550;      // Holerite!F25 - base para vale alimentaç
 // Campos que são "lembrados" de um mês para o outro (persistidos no localStorage)
 const FIXED_FIELD_IDS = [
   'salarioBase', 'diasTrabalhados', 'dependentes', 'domingosFeriados',
-  'odonto', 'refeicao', 'valeAlimentacaoPct', 'sindicatoPct',
+  'odonto', 'refeicao', 'fretado', 'valeAlimentacaoPct', 'sindicatoPct',
   'decimoTerceiroParcela1', 'decimoTerceiroParcela2'
 ];
 // Toggles que também são lembrados (mesmo esquema, mas usam .checked em vez de .value)
@@ -129,6 +129,7 @@ function calcular(){
   const farmacia = num('farmacia');
   const despesasMedicas = num('despesasMedicas');
   const refeicao = num('refeicao');
+  const fretado = num('fretado');
   const valeAlimentacaoPct = num('valeAlimentacaoPct');
 
   const ativarAdiantamento = document.getElementById('ativarAdiantamento').checked;
@@ -173,7 +174,7 @@ function calcular(){
   const valeAlimentacao = CESTA_ALIMENTOS * (valeAlimentacaoPct / 100);
 
   const outrosDescontosSemIRRF = inss + prevPrivada + mensalidadeSindical + adiantamento
-    + odonto + farmacia + despesasMedicas + refeicao + valeAlimentacao;
+    + odonto + farmacia + despesasMedicas + refeicao + fretado + valeAlimentacao;
 
   const baseIRAuto = Math.max(0, totalProventos - (dependentes * DEDUCAO_DEPENDENTE) - inss);
   const fgts = totalProventos * 0.08;
@@ -211,16 +212,20 @@ function aplicarBaseIR(baseIR){
 const overlay = document.getElementById('overlay');
 const confirmOverlay = document.getElementById('confirmOverlay');
 
+// Fica "sujo" a partir da primeira tecla digitada em QUALQUER campo do formulário
+// (fixo ou de sessão) desde que o modal foi aberto — cobre o caso de clicar fora
+// no meio da digitação, antes de apertar Calcular.
+let formTouched = false;
+document.querySelectorAll('.sheet-body input').forEach(inp => {
+  inp.addEventListener('input', () => { formTouched = true; });
+});
+
 function possuiDadosNaoCalculados(){
-  // Adiantamento, previdência e sindicato agora são campos "lembrados": chegam
-  // marcados sozinhos ao reabrir, então não contam como dado novo/não calculado.
-  return SESSION_FIELD_IDS.some(id => {
-    const v = document.getElementById(id).value;
-    return v !== undefined && v.trim() !== '';
-  });
+  return formTouched;
 }
 
 function abrirModal(){
+  formTouched = false;
   overlay.classList.add('open');
 }
 
@@ -258,6 +263,7 @@ document.getElementById('confirmLeave').addEventListener('click', () => {
 document.getElementById('calcConfirm').addEventListener('click', () => {
   calcular();
   salvarCamposFixos();
+  formTouched = false;
   overlay.classList.remove('open');
 });
 
@@ -266,6 +272,7 @@ document.getElementById('clearForm').addEventListener('click', () => {
   document.querySelectorAll('.sheet-body input[type="number"]').forEach(i => i.value = '');
   document.querySelectorAll('.sheet-body input[type="checkbox"]').forEach(i => i.checked = false);
   document.getElementById('sindicatoPctWrap').style.display = 'none';
+  formTouched = false;
   calcular();
 });
 
@@ -374,9 +381,17 @@ function abrirAuth(){
   document.getElementById('authError').style.display = 'none';
   authOverlay.classList.add('open');
 }
+function authTemDadosDigitados(){
+  return document.getElementById('authEmail').value.trim() !== '' ||
+         document.getElementById('authSenha').value.trim() !== '';
+}
 function fecharAuth(){ authOverlay.classList.remove('open'); }
-document.getElementById('closeAuth').addEventListener('click', fecharAuth);
-authOverlay.addEventListener('click', (e) => { if (e.target === authOverlay) fecharAuth(); });
+function tentarFecharAuth(){
+  if (authTemDadosDigitados() && !confirm('Você digitou e-mail/senha mas ainda não entrou. Fechar mesmo assim?')) return;
+  fecharAuth();
+}
+document.getElementById('closeAuth').addEventListener('click', tentarFecharAuth);
+authOverlay.addEventListener('click', (e) => { if (e.target === authOverlay) tentarFecharAuth(); });
 document.getElementById('authSkip').addEventListener('click', fecharAuth);
 
 function atualizarModoAuth(){
@@ -474,6 +489,38 @@ document.getElementById('btnExportar').addEventListener('click', () => {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+});
+
+document.getElementById('btnImportar').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', (evt) => {
+  const file = evt.target.files[0];
+  if (!file) return;
+  if (!confirm('Importar vai substituir os dados fixos salvos atualmente (salário, dependentes, benefícios etc.). Continuar?')) {
+    evt.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const dados = JSON.parse(reader.result);
+      const camposValidos = [...FIXED_FIELD_IDS, ...FIXED_TOGGLE_IDS];
+      const temCampoValido = Object.keys(dados).some(k => camposValidos.includes(k));
+      if (!temCampoValido) throw new Error('Nenhum campo reconhecido no arquivo.');
+
+      aplicarDadosFixos(dados);
+      salvarCamposFixos();
+      calcular();
+      fecharTools();
+      alert('Dados importados com sucesso.');
+    } catch (e) {
+      alert('Não foi possível ler esse arquivo. Confira se é um backup válido do Holerite.');
+    }
+    evt.target.value = '';
+  };
+  reader.readAsText(file);
 });
 
 document.getElementById('btnExcluir').addEventListener('click', () => {
