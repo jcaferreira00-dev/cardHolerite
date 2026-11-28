@@ -81,8 +81,12 @@ window.CloudSync = {
     return signOut(auth);
   },
 
+  // Troca só os campos enviados e mantém os outros do documento
+  // (ex.: "resumo", que o app Gestão Financeira lê).
   async salvarNaNuvem(uid, dados) {
-    await setDoc(referenciaDoUsuario(uid), dados);
+    const campos = Object.keys(dados || {});
+    if (!campos.length) return;
+    await setDoc(referenciaDoUsuario(uid), dados, { mergeFields: campos });
   },
 
   async buscarDaNuvem(uid) {
@@ -93,6 +97,8 @@ window.CloudSync = {
   ouvirMudancas(uid, callback) {
     if (pararDeOuvirSnapshot) pararDeOuvirSnapshot();
     pararDeOuvirSnapshot = onSnapshot(referenciaDoUsuario(uid), (snap) => {
+      // Ignora o eco do próprio salvamento deste aparelho
+      if (snap.metadata.hasPendingWrites) return;
       if (snap.exists()) callback(snap.data());
     });
   },

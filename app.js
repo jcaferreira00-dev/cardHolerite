@@ -87,7 +87,6 @@ function salvarCamposFixos(){
   const dados = coletarDadosFixos();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
   if (CURRENT_UID && window.CloudSync){
-    SUPPRESS_NEXT_SNAPSHOT = true;
     window.CloudSync.salvarNaNuvem(CURRENT_UID, dados).catch(e => {
       console.warn('Falha ao sincronizar:', e);
       setSyncIcon('erro');
@@ -179,7 +178,7 @@ function calcular(){
   const baseIRAuto = Math.max(0, totalProventos - (dependentes * DEDUCAO_DEPENDENTE) - inss);
   const fgts = totalProventos * 0.08;
 
-  ultimoCalculo = { totalProventos, outrosDescontosSemIRRF, fgts, baseIRAuto };
+  ultimoCalculo = { totalProventos, outrosDescontosSemIRRF, fgts, baseIRAuto, adiantamento, salarioBase };
 
   // Preenche a Base IR com o valor recém-calculado (o usuário pode ajustar depois, se necessário)
   document.getElementById('baseIRValor').value = baseIRAuto.toFixed(2);
@@ -198,12 +197,39 @@ function aplicarBaseIR(baseIR){
 
   const totalDescontos = ultimoCalculo.outrosDescontosSemIRRF + irrf;
   const liquido = ultimoCalculo.totalProventos - totalDescontos;
+  ultimoCalculo.liquido = liquido;
 
   // ---- RENDER NO CARD ----
   document.getElementById('liquidoValor').textContent = fmt(liquido);
   document.getElementById('proventosValor').textContent = 'R$ ' + fmt(ultimoCalculo.totalProventos);
   document.getElementById('descontosValor').textContent = 'R$ ' + fmt(totalDescontos);
   document.getElementById('fgtsValor').textContent = 'R$ ' + fmt(ultimoCalculo.fgts);
+}
+
+/* =========================================================
+   RESUMO PARA O APP GESTÃO FINANCEIRA
+   Grava o adiantamento (dia 15) e o líquido (dia 30) do último cálculo.
+   O Gestão Financeira só LÊ isso; nada é gravado lá daqui.
+   ========================================================= */
+const RESUMO_KEY = 'holerite_resumo_v1';
+let timerResumo = null;
+
+function publicarResumo(){
+  if (!ultimoCalculo || !(ultimoCalculo.salarioBase > 0)) return;
+  const hoje = new Date();
+  const resumo = {
+    mes: hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0'),
+    adiantamento: Math.round(ultimoCalculo.adiantamento * 100) / 100,
+    liquido: Math.round(ultimoCalculo.liquido * 100) / 100,
+    atualizadoEm: Date.now()
+  };
+  localStorage.setItem(RESUMO_KEY, JSON.stringify(resumo));
+  if (CURRENT_UID && window.CloudSync){
+    window.CloudSync.salvarNaNuvem(CURRENT_UID, { resumo }).catch(e => {
+      console.warn('Falha ao enviar o resumo:', e);
+      setSyncIcon('erro');
+    });
+  }
 }
 
 /* =========================================================
@@ -263,6 +289,7 @@ document.getElementById('confirmLeave').addEventListener('click', () => {
 document.getElementById('calcConfirm').addEventListener('click', () => {
   calcular();
   salvarCamposFixos();
+  publicarResumo();
   formTouched = false;
   overlay.classList.remove('open');
 });
@@ -285,11 +312,14 @@ document.getElementById('ativarSindicato').addEventListener('change', function()
 document.getElementById('baseIRValor').addEventListener('input', function(){
   const v = parseFloat(this.value);
   aplicarBaseIR(isNaN(v) ? 0 : v);
+  clearTimeout(timerResumo);
+  timerResumo = setTimeout(publicarResumo, 1500);
 });
 document.getElementById('resetBaseIR').addEventListener('click', () => {
   if (!ultimoCalculo) return;
   document.getElementById('baseIRValor').value = ultimoCalculo.baseIRAuto.toFixed(2);
   aplicarBaseIR(ultimoCalculo.baseIRAuto);
+  publicarResumo();
 });
 
 // ---- 13º salário (duas parcelas, não entra no líquido do mês) ----
@@ -331,7 +361,6 @@ calcular();
    ========================================================= */
 let CURRENT_UID = null;
 let CURRENT_USER_EMAIL = null;
-let SUPPRESS_NEXT_SNAPSHOT = false;
 let AUTH_MODE = 'login';
 
 const toolsOverlay = document.getElementById('toolsOverlay');
@@ -449,18 +478,27 @@ window.addEventListener('cloudsync-pronto', () => {
       setSyncIcon('synced');
       atualizarTextoSync();
 
-      const nuvem = await window.CloudSync.buscarDaNuvem(user.uid).catch(() => null);
+      // Falha de leitura NÃO é "nuvem vazia": nesse caso não envia nada
+      // (senão os dados deste aparelho apagariam os da nuvem).
+      let nuvem = null, leuNuvem = false;
+      try {
+        nuvem = await window.CloudSync.buscarDaNuvem(user.uid);
+        leuNuvem = true;
+      } catch (e) {
+        console.warn('Não consegui ler a nuvem agora:', e);
+        setSyncIcon('erro');
+      }
       if (nuvem){
         aplicarDadosFixos(nuvem);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nuvem));
-      } else {
+      } else if (leuNuvem) {
         // primeira vez logando: sobe o que já existia neste aparelho
         window.CloudSync.salvarNaNuvem(user.uid, coletarDadosFixos()).catch(()=>{});
       }
       calcular();
 
       window.CloudSync.ouvirMudancas(user.uid, (dados) => {
-        if (SUPPRESS_NEXT_SNAPSHOT){ SUPPRESS_NEXT_SNAPSHOT = false; return; }
+        setSyncIcon('synced');
         aplicarDadosFixos(dados);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
         calcular();
@@ -531,9 +569,9 @@ document.getElementById('btnExcluir').addEventListener('click', () => {
   FIXED_TOGGLE_IDS.forEach(id => { document.getElementById(id).checked = false; });
   document.getElementById('sindicatoPctWrap').style.display = 'none';
 
+  localStorage.removeItem(RESUMO_KEY);
   if (CURRENT_UID && window.CloudSync){
-    SUPPRESS_NEXT_SNAPSHOT = true;
-    window.CloudSync.salvarNaNuvem(CURRENT_UID, {}).catch(() => {});
+    window.CloudSync.salvarNaNuvem(CURRENT_UID, Object.assign(coletarDadosFixos(), { resumo: null })).catch(() => {});
   }
 
   calcular();
