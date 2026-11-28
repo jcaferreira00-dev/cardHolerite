@@ -2,199 +2,215 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Holerite</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="icon" href="favicon.ico">
-<meta name="theme-color" content="#0d4a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Holerite">
+<meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1012" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('app_tema');if(t==="light"||t==="dark")document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
-<body data-theme="light">
+<body>
 <div class="app">
 
-  <div class="topbar">
-    <h1>Holerite</h1>
-    <div class="topbar-actions">
-      <button class="theme-btn" id="btnTools" aria-label="Ferramentas"><span class="material-symbols-outlined">settings</span></button>
-      <button class="theme-btn" id="themeToggle" aria-label="Alternar tema"><span class="material-symbols-outlined" id="themeIcon">dark_mode</span></button>
+  <header class="top">
+    <div class="logo" aria-hidden="true"><span class="ms">request_quote</span></div>
+    <div class="t"><h1>Holerite</h1><p id="subtitulo">Estimativa do mês</p></div>
+    <button class="ibtn" id="btnTools" aria-label="Ferramentas"><span class="ms">settings</span></button>
+  </header>
+
+  <!-- NÚMERO PRINCIPAL -->
+  <section class="hero">
+    <div class="k" id="heroLabel">Líquido no dia 30</div>
+    <div class="v"><small>R$</small><span id="liquidoValor">0,00</span></div>
+    <div class="s" id="heroSub">Preencha os dados do mês para calcular</div>
+    <div class="row3">
+      <div><span>Proventos</span><b id="proventosValor">R$ 0,00</b></div>
+      <div><span>Descontos</span><b id="descontosValor">R$ 0,00</b></div>
+      <div><span>FGTS</span><b id="fgtsValor">R$ 0,00</b></div>
     </div>
+  </section>
+
+  <!-- O QUE CAI NA CONTA -->
+  <div class="sec"><span class="ms">account_balance_wallet</span>Recebimentos do mês<span class="r" id="totalMes">R$ 0,00</span></div>
+  <div class="card" id="listaReceb"></div>
+
+  <!-- EVENTOS -->
+  <div class="sec"><span class="ms">event</span>Eventos do mês</div>
+  <div class="evgrid" id="evGrid">
+    <button class="ev" data-ev="ferias"><span class="ms">beach_access</span><b>Férias</b><small>Adicionar</small></button>
+    <button class="ev" data-ev="decimo"><span class="ms">redeem</span><b>13º salário</b><small>Adicionar</small></button>
+    <button class="ev" data-ev="plr"><span class="ms">trending_up</span><b>PLR</b><small>Adicionar</small></button>
+    <button class="ev" data-ev="outros"><span class="ms">add_card</span><b>Outros</b><small>Adicionar</small></button>
   </div>
 
-  <!-- CARD -->
+  <!-- AJUSTES -->
+  <div class="sec"><span class="ms">tune</span>Detalhes do cálculo</div>
   <div class="card">
-    <div class="card-label">Salário líquido estimado</div>
-    <div class="card-liquido"><small>R$</small><span id="liquidoValor">0,00</span></div>
-    <div class="card-rows">
-      <div class="card-row">
-        <span><span class="dot prov"></span>Proventos</span>
-        <span class="card-row-value" id="proventosValor">R$ 0,00</span>
-      </div>
-      <div class="card-row">
-        <span><span class="dot desc"></span>Descontos</span>
-        <span class="card-row-value" id="descontosValor">R$ 0,00</span>
-      </div>
-      <div class="card-row">
-        <span>FGTS do mês</span>
-        <span class="card-row-value" id="fgtsValor">R$ 0,00</span>
-      </div>
-      <div class="card-row card-row-editable">
-        <span>Base de cálculo do IR
-          <button type="button" class="reset-btn" id="resetBaseIR" title="Voltar ao valor calculado automaticamente"><span class="material-symbols-outlined" style="font-size:13px">restart_alt</span></button>
-        </span>
-        <span class="card-row-input">
-          <small>R$</small>
-          <input type="number" id="baseIRValor" step="0.01" inputmode="decimal">
-        </span>
-      </div>
-      <div class="card-row">
-        <span>13º do ano (2 parcelas)</span>
-        <span class="card-row-value" id="decimoTerceiroTotal">R$ 0,00</span>
-      </div>
+    <div class="row">
+      <div class="av"><span class="ms">account_balance</span></div>
+      <div class="tx"><b>Base do IR</b><small id="baseIRNota">Calculada · pode ajustar</small></div>
+      <div class="baseir"><small>R$</small><input type="text" id="baseIRValor" inputmode="decimal" aria-label="Base de cálculo do IR"></div>
+      <button type="button" class="mini-ibtn" id="resetBaseIR" aria-label="Voltar ao valor calculado"><span class="ms">restart_alt</span></button>
     </div>
-    <button class="btn-primary" id="openModal"><span class="material-symbols-outlined icn-inline">tune</span>Personalizar cálculo</button>
+    <div class="row">
+      <div class="av"><span class="ms">receipt</span></div>
+      <div class="tx"><b>IR retido no mês</b><small id="irNota">Tabela 2026 com a redução da Lei 15.270</small></div>
+      <div class="val"><b id="irValor">R$ 0,00</b></div>
+    </div>
+    <div class="row">
+      <div class="av"><span class="ms">shield</span></div>
+      <div class="tx"><b>INSS do mês</b><small>Tabela 2026 progressiva</small></div>
+      <div class="val"><b id="inssValor">R$ 0,00</b></div>
+    </div>
+    <div class="row">
+      <div class="av"><span class="ms">savings</span></div>
+      <div class="tx"><b>13º do ano</b><small>Registro das 2 parcelas recebidas</small></div>
+      <div class="val"><b id="decimoTerceiroTotal">R$ 0,00</b></div>
+    </div>
   </div>
 
-  <p class="hint">Preencha os dados do mês para calcular. A Base de cálculo do IR vem preenchida automaticamente, mas pode ser editada no card acima em caso de divergência. As tabelas de IRRF, INSS e demais parâmetros ficam fixos no código.</p>
+  <div class="pad"><button class="btn pri" id="openModal"><span class="ms">tune</span>Personalizar cálculo</button></div>
+
+  <div class="card syncc" id="syncCard" style="display:none">
+    <div class="row">
+      <div class="av ok"><span class="ms">sync</span></div>
+      <div class="tx"><b>Enviado ao Contas</b><small id="syncCardTxt">Adiantamento, líquido e eventos</small></div>
+      <span class="tag ok" id="syncCardTag">Em dia</span>
+    </div>
+  </div>
+
+  <p class="hint">Estimativa com as tabelas de 2026 (INSS, IRRF com a redução da Lei 15.270 e IR exclusivo da PLR), fixas no código.</p>
 </div>
 
-<!-- MODAL -->
+<!-- DADOS DO HOLERITE -->
 <div class="overlay" id="overlay">
   <div class="sheet">
     <div class="sheet-header">
       <h2>Dados do holerite</h2>
-      <button class="sheet-close" id="closeModal"><span class="material-symbols-outlined icn-sm">close</span></button>
+      <button class="sheet-close" id="closeModal" aria-label="Fechar"><span class="ms">close</span></button>
     </div>
     <div class="sheet-body">
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">payments</span>Salário</div>
-      <p class="section-note">Campos lembrados de um mês para o outro — clique para editar quando precisar.</p>
+      <div class="section-title"><span class="ms">payments</span>Salário</div>
+      <p class="section-note">Lembrados de um mês para o outro.</p>
       <div class="field">
-        <label>Salário base (R$)</label>
-        <input type="number" id="salarioBase" step="0.01" placeholder="0,00">
+        <label for="salarioBase">Salário base</label>
+        <input type="text" class="money" id="salarioBase" inputmode="numeric" placeholder="0,00">
       </div>
       <div class="grid2">
-        <div class="field">
-          <label>Dias trabalhados</label>
-          <input type="number" id="diasTrabalhados" step="1" placeholder="30">
-        </div>
-        <div class="field">
-          <label>Dependentes</label>
-          <input type="number" id="dependentes" step="1" placeholder="0">
-        </div>
-      </div>
-      <div class="field">
-        <label>Domingos e feriados no mês</label>
-        <input type="number" id="domingosFeriados" step="1" placeholder="0">
+        <div class="field"><label for="diasTrabalhados">Dias trabalhados</label><input type="text" id="diasTrabalhados" inputmode="numeric" placeholder="30"></div>
+        <div class="field"><label for="dependentes">Dependentes</label><input type="text" id="dependentes" inputmode="numeric" placeholder="0"></div>
+        <div class="field full"><label for="domingosFeriados">Domingos e feriados no mês</label><input type="text" id="domingosFeriados" inputmode="numeric" placeholder="0"></div>
       </div>
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">schedule</span>Horas extras (quantidade de horas)</div>
+      <div class="section-title"><span class="ms">schedule</span>Horas extras (horas)</div>
       <div class="grid2">
-        <div class="field">
-          <label>HE 50%</label>
-          <input type="number" id="he50" step="0.01" placeholder="0">
-        </div>
-        <div class="field">
-          <label>HE 70% diurna</label>
-          <input type="number" id="he70Diurna" step="0.01" placeholder="0">
-        </div>
-        <div class="field">
-          <label>HE 70% noturna</label>
-          <input type="number" id="he70Noturna" step="0.01" placeholder="0">
-        </div>
-        <div class="field">
-          <label>HE 100% diurna</label>
-          <input type="number" id="he100Diurna" step="0.01" placeholder="0">
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label>HE 100% noturna</label>
-          <input type="number" id="he100Noturna" step="0.01" placeholder="0">
-        </div>
-        <div class="field">
-          <label>HE 100% feriado trabalhado</label>
-          <input type="number" id="he100Feriado" step="0.01" placeholder="0">
-        </div>
-      </div>
-      <div class="field">
-        <label>Horas adicional noturno</label>
-        <input type="number" id="horasAdNoturno" step="0.01" placeholder="0">
+        <div class="field"><label for="he50">HE 50%</label><input type="text" id="he50" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="he70Diurna">HE 70% diurna</label><input type="text" id="he70Diurna" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="he70Noturna">HE 70% noturna</label><input type="text" id="he70Noturna" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="he100Diurna">HE 100% diurna</label><input type="text" id="he100Diurna" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="he100Noturna">HE 100% noturna</label><input type="text" id="he100Noturna" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="he100Feriado">HE 100% feriado</label><input type="text" id="he100Feriado" inputmode="decimal" placeholder="0"></div>
+        <div class="field full"><label for="horasAdNoturno">Horas de adicional noturno</label><input type="text" id="horasAdNoturno" inputmode="decimal" placeholder="0"></div>
       </div>
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">medical_services</span>Benefícios / Descontos fixos (R$)</div>
+      <div class="section-title"><span class="ms">medical_services</span>Benefícios e descontos fixos</div>
       <div class="grid2">
-        <div class="field">
-          <label>Assistência odonto</label>
-          <input type="number" id="odonto" step="0.01" placeholder="0,00">
-        </div>
-        <div class="field">
-          <label>Convênio farmácia</label>
-          <input type="number" id="farmacia" step="0.01" placeholder="0,00">
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label>Despesas médicas</label>
-          <input type="number" id="despesasMedicas" step="0.01" placeholder="0,00">
-        </div>
-        <div class="field">
-          <label>Refeição</label>
-          <input type="number" id="refeicao" step="0.01" placeholder="0,00">
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label>Fretado (vale transporte)</label>
-          <input type="number" id="fretado" step="0.01" placeholder="0,00">
-        </div>
-        <div class="field">
-          <label>Vale alimentação (%)</label>
-          <input type="number" id="valeAlimentacaoPct" step="0.01" placeholder="10">
-        </div>
+        <div class="field"><label for="odonto">Odonto</label><input type="text" class="money" id="odonto" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="farmacia">Farmácia</label><input type="text" class="money" id="farmacia" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="despesasMedicas">Despesas médicas</label><input type="text" class="money" id="despesasMedicas" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="refeicao">Refeição</label><input type="text" class="money" id="refeicao" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="fretado">Fretado (VT)</label><input type="text" class="money" id="fretado" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="valeAlimentacaoPct">Vale alimentação (%)</label><input type="text" id="valeAlimentacaoPct" inputmode="decimal" placeholder="10"></div>
       </div>
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">toggle_on</span>Opções do mês</div>
-      <p class="section-note">Adiantamento, previdência e sindicato mantêm o estado marcado de um mês para o outro.</p>
-      <div class="toggle-row">
-        <span>Descontar adiantamento (40% do salário)</span>
-        <label class="switch"><input type="checkbox" id="ativarAdiantamento"><span class="slider"></span></label>
-      </div>
-      <div class="toggle-row">
-        <span>Descontar previdência privada (VGBL)</span>
-        <label class="switch"><input type="checkbox" id="ativarPrevPrivada"><span class="slider"></span></label>
-      </div>
-      <div class="toggle-row">
-        <span>Descontar mensalidade sindical</span>
-        <label class="switch"><input type="checkbox" id="ativarSindicato"><span class="slider"></span></label>
-      </div>
-      <div class="field" id="sindicatoPctWrap" style="margin-top:10px; display:none;">
-        <label>Mensalidade sindical (%)</label>
-        <input type="number" id="sindicatoPct" step="0.01" placeholder="0">
-      </div>
+      <div class="section-title"><span class="ms">toggle_on</span>Opções do mês</div>
+      <p class="section-note">Ficam marcadas de um mês para o outro.</p>
+      <div class="toggle-row"><span>Descontar adiantamento (40% do salário)</span><label class="switch"><input type="checkbox" id="ativarAdiantamento"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Descontar previdência privada (VGBL)</span><label class="switch"><input type="checkbox" id="ativarPrevPrivada"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Descontar mensalidade sindical</span><label class="switch"><input type="checkbox" id="ativarSindicato"><span class="slider"></span></label></div>
+      <div class="field" id="sindicatoPctWrap" style="margin-top:10px; display:none;"><label for="sindicatoPct">Mensalidade sindical (%)</label><input type="text" id="sindicatoPct" inputmode="decimal" placeholder="0"></div>
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">redeem</span>13º salário (ano)</div>
-      <p class="section-note">Preencha com o valor líquido recebido em cada parcela. Não entra no líquido do mês — fica só como registro para o fechamento anual.</p>
+      <div class="section-title"><span class="ms">savings</span>13º recebido no ano (registro)</div>
+      <p class="section-note">Valor líquido de cada parcela, para o fechamento do ano. Para calcular o 13º, use o evento “13º salário”.</p>
       <div class="grid2">
-        <div class="field">
-          <label>1ª parcela (20/nov)</label>
-          <input type="number" id="decimoTerceiroParcela1" step="0.01" placeholder="0,00">
-        </div>
-        <div class="field">
-          <label>2ª parcela (15/dez)</label>
-          <input type="number" id="decimoTerceiroParcela2" step="0.01" placeholder="0,00">
-        </div>
+        <div class="field"><label for="decimoTerceiroParcela1">1ª parcela</label><input type="text" class="money" id="decimoTerceiroParcela1" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="decimoTerceiroParcela2">2ª parcela</label><input type="text" class="money" id="decimoTerceiroParcela2" inputmode="numeric" placeholder="0,00"></div>
       </div>
 
     </div>
     <div class="sheet-footer">
-      <button class="btn-secondary" id="clearForm">Limpar</button>
-      <button class="btn-confirm" id="calcConfirm">Calcular</button>
+      <button class="btn sec2" id="clearForm">Limpar</button>
+      <button class="btn pri" id="calcConfirm">Calcular</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENTO DO MÊS -->
+<div class="overlay" id="evOverlay">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2 id="evTitulo">Evento</h2>
+      <button class="sheet-close" id="evFechar" aria-label="Fechar"><span class="ms">close</span></button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="evform" data-ev="ferias">
+        <p class="section-note">O recibo de férias é pago até 2 dias antes do início. O INSS é somado ao do mês; o IR das férias é calculado à parte.</p>
+        <div class="grid2">
+          <div class="field"><label for="feInicio">Início das férias</label><input type="date" id="feInicio"></div>
+          <div class="field"><label for="feDias">Dias de férias</label><input type="text" id="feDias" inputmode="numeric" placeholder="30"></div>
+          <div class="field"><label for="feVendidos">Dias vendidos (abono)</label><input type="text" id="feVendidos" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="feMedia">Média de variáveis</label><input type="text" class="money" id="feMedia" inputmode="numeric" placeholder="0,00"></div>
+        </div>
+        <div class="toggle-row"><span>Receber a 1ª parcela do 13º junto</span><label class="switch"><input type="checkbox" id="feAdiant13"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Descontar os dias de férias do salário deste mês</span><label class="switch"><input type="checkbox" id="feDescontaMes" checked><span class="slider"></span></label></div>
+      </div>
+
+      <div class="evform" data-ev="decimo">
+        <div class="field"><label>Parcela</label>
+          <div class="seg" id="deParcela"><button type="button" data-v="1">1ª parcela</button><button type="button" data-v="2">2ª parcela</button><button type="button" data-v="i">Integral</button></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="deMeses">Meses trabalhados no ano</label><input type="text" id="deMeses" inputmode="numeric" placeholder="12"></div>
+          <div class="field"><label for="deMedia">Média de variáveis</label><input type="text" class="money" id="deMedia" inputmode="numeric" placeholder="0,00"></div>
+          <div class="field full" id="dePrimWrap"><label for="dePrimeira">1ª parcela já recebida</label><input type="text" class="money" id="dePrimeira" inputmode="numeric" placeholder="Calculada: metade do 13º"></div>
+        </div>
+        <p class="section-note">1ª parcela até 30/11, sem descontos. Na 2ª (até 20/12) saem INSS e IR do 13º inteiro, com tributação exclusiva.</p>
+      </div>
+
+      <div class="evform" data-ev="plr">
+        <div class="grid2">
+          <div class="field"><label for="plValor">PLR bruta deste pagamento</label><input type="text" class="money" id="plValor" inputmode="numeric" placeholder="0,00"></div>
+          <div class="field"><label for="plData">Data do pagamento</label><input type="date" id="plData"></div>
+          <div class="field"><label for="plAnterior">PLR já recebida no ano</label><input type="text" class="money" id="plAnterior" inputmode="numeric" placeholder="0,00"></div>
+          <div class="field"><label for="plIrAnterior">IR já retido nela</label><input type="text" class="money" id="plIrAnterior" inputmode="numeric" placeholder="0,00"></div>
+        </div>
+        <p class="section-note">Sem INSS e FGTS. IR pela tabela exclusiva da PLR (isenta até R$ 8.214,40 no ano). No 2º pagamento do ano o IR é recalculado sobre o total, descontando o já retido.</p>
+      </div>
+
+      <div class="evform" data-ev="outros">
+        <p class="section-note">Bônus, prêmios, reembolsos e outros valores que entram no holerite deste mês.</p>
+        <div id="ouLista"></div>
+        <button type="button" class="btn sec2" id="ouAdd" style="width:100%"><span class="ms">add</span>Adicionar valor</button>
+      </div>
+
+      <div class="evres" id="evRes"></div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn del" id="evRemover">Remover</button>
+      <button class="btn pri" id="evSalvar">Salvar</button>
     </div>
   </div>
 </div>
@@ -202,11 +218,25 @@
 <!-- CONFIRMAÇÃO DE SAÍDA -->
 <div class="confirm-overlay" id="confirmOverlay">
   <div class="confirm-box">
+    <div class="ic"><span class="ms">edit_note</span></div>
     <h3>Sair sem calcular?</h3>
-    <p>Você tem dados preenchidos nesta tela que ainda não foram calculados. Se sair agora, eles serão perdidos.</p>
+    <p>Você preencheu dados que ainda não foram calculados. Se sair agora, eles serão perdidos.</p>
     <div class="confirm-actions">
-      <button class="btn-secondary" id="confirmStay">Continuar editando</button>
-      <button class="btn-danger" id="confirmLeave">Sair mesmo assim</button>
+      <button class="btn sec2" id="confirmStay">Continuar</button>
+      <button class="btn dng" id="confirmLeave">Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMAÇÃO GENÉRICA -->
+<div class="confirm-overlay" id="cfOverlay">
+  <div class="confirm-box">
+    <div class="ic"><span class="ms" id="cfIcone">delete</span></div>
+    <h3 id="cfTitulo"></h3>
+    <p id="cfTexto"></p>
+    <div class="confirm-actions">
+      <button class="btn sec2" id="cfNao">Cancelar</button>
+      <button class="btn dng" id="cfSim">Confirmar</button>
     </div>
   </div>
 </div>
@@ -216,23 +246,24 @@
   <div class="sheet">
     <div class="sheet-header">
       <h2>Ferramentas</h2>
-      <button class="sheet-close" id="closeTools"><span class="material-symbols-outlined icn-sm">close</span></button>
+      <button class="sheet-close" id="closeTools" aria-label="Fechar"><span class="ms">close</span></button>
     </div>
     <div class="sheet-body">
-
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">cloud</span>Sincronização</div>
+      <div class="section-title"><span class="ms">cloud</span>Sincronização</div>
       <p class="section-note" id="syncStatusText">Seus dados estão salvos só neste aparelho.</p>
-      <button class="btn-primary" id="btnAuthAction" style="margin-bottom:18px">Entrar / criar conta</button>
+      <button class="btn pri" id="btnAuthAction" style="width:100%;margin-bottom:18px">Entrar / criar conta</button>
 
-      <div class="section-title"><span class="material-symbols-outlined icn-sm">download</span>Dados</div>
-      <p class="section-note">Exporte um backup dos seus dados fixos ou apague tudo o que está salvo.</p>
-      <div class="btn-row" style="margin-bottom:18px">
-        <button class="btn-secondary" id="btnExportar">Exportar</button>
-        <button class="btn-secondary" id="btnImportar">Importar</button>
-        <button class="btn-danger" id="btnExcluir">Excluir</button>
+      <div class="section-title"><span class="ms">contrast</span>Tema</div>
+      <div class="seg" id="temaSeg" style="margin-bottom:18px"><button type="button" data-tema="auto">Automático</button><button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Escuro</button></div>
+
+      <div class="section-title"><span class="ms">download</span>Dados</div>
+      <p class="section-note">Backup dos dados fixos, ou apagar tudo o que está salvo.</p>
+      <div class="btn-row">
+        <button class="btn sec2" id="btnExportar">Exportar</button>
+        <button class="btn sec2" id="btnImportar">Importar</button>
+        <button class="btn del" id="btnExcluir">Excluir</button>
       </div>
       <input type="file" id="importFile" accept="application/json" style="display:none">
-
     </div>
   </div>
 </div>
@@ -242,31 +273,24 @@
   <div class="sheet">
     <div class="sheet-header">
       <h2 id="authTitle">Entrar</h2>
-      <button class="sheet-close" id="closeAuth"><span class="material-symbols-outlined icn-sm">close</span></button>
+      <button class="sheet-close" id="closeAuth" aria-label="Fechar"><span class="ms">close</span></button>
     </div>
     <div class="sheet-body">
-      <div class="btn-row" style="margin-bottom:16px">
-        <button class="btn-secondary" id="authModeLogin" style="background:var(--verde); color:#fff; border-color:var(--verde);">Entrar</button>
-        <button class="btn-secondary" id="authModeSignup">Criar conta</button>
-      </div>
-      <div class="field">
-        <label>E-mail</label>
-        <input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email">
-      </div>
-      <div class="field">
-        <label>Senha</label>
-        <input type="password" id="authSenha" placeholder="••••••••" autocomplete="current-password">
-      </div>
-      <p class="section-note" id="authError" style="display:none; color:var(--danger);"></p>
+      <div class="seg" style="margin-bottom:16px"><button type="button" id="authModeLogin">Entrar</button><button type="button" id="authModeSignup">Criar conta</button></div>
+      <div class="field"><label for="authEmail">E-mail</label><input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email"></div>
+      <div class="field"><label for="authSenha">Senha</label><input type="password" id="authSenha" placeholder="••••••••" autocomplete="current-password"></div>
+      <p class="section-note" id="authError" style="display:none; color:var(--neg);"></p>
     </div>
-    <div class="sheet-footer" style="flex-direction:column; gap:10px;">
-      <button class="btn-confirm" id="authSubmit" style="width:100%">Entrar</button>
-      <button class="btn-secondary" id="authSkip" style="width:100%">Usar apenas neste aparelho</button>
+    <div class="sheet-footer col">
+      <button class="btn pri" id="authSubmit">Entrar</button>
+      <button class="btn sec2" id="authSkip">Usar apenas neste aparelho</button>
     </div>
   </div>
 </div>
 
-<script type="module" src="cloud-sync.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<div id="toast"><span class="ms">check_circle</span><span id="toastMsg"></span></div>
+
+<script type="module" src="cloud-sync.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
