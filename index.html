@@ -300,5 +300,106 @@
 
 <script type="module" src="cloud-sync.js?v=3"></script>
 <script src="app.js?v=4"></script>
+<script>
+/* Ajuste automático de texto (29/11/2026, pedido do João): número ou texto numa linha só
+   (white-space: nowrap) que passa da borda do bloco diminui a letra só o necessário para caber.
+   Quando sobra espaço de novo, volta ao tamanho original. Não mexe em nada que quebra linha,
+   em campos de digitação nem em áreas que rolam para o lado. */
+(function(){
+  if (window.__autoFit) return; window.__autoFit = true;
+  var MIN_PX = 9, MIN_FRAC = 0.55, ATTR = 'data-fit-orig';
+  var vazio = function(c){ return !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)'; };
+  function bloco(el){
+    // ancestral que desenha o bloco (fundo, borda) — é dele que o texto não pode sair
+    for (var p = el.parentElement, i = 0; p && p !== document.body && i < 12; p = p.parentElement, i++){
+      var s = getComputedStyle(p);
+      if (/(auto|scroll)/.test(s.overflowX)) return null;          // área que rola: não mexe
+      if (s.textOverflow === 'ellipsis' && s.overflowX !== 'visible') return null;
+      if (!vazio(s.backgroundColor) || (parseFloat(s.borderLeftWidth) > 0 && s.borderLeftStyle !== 'none') || (parseFloat(s.borderRightWidth) > 0 && s.borderRightStyle !== 'none')) return { el: p, s: s };
+    }
+    return null;
+  }
+  function larguraTexto(el){
+    var L = 1e9, R = -1e9, achou = false;
+    for (var c = el.firstChild; c; c = c.nextSibling){
+      if (c.nodeType === 3 && c.nodeValue.trim()){
+        var rg = document.createRange(); rg.selectNodeContents(c);
+        var q = rg.getBoundingClientRect(); if (!q.width) continue;
+        L = Math.min(L, q.left); R = Math.max(R, q.right); achou = true;
+      }
+    }
+    return achou ? { left: L, right: R } : null;
+  }
+  function candidatos(){
+    var out = [], vistos = new Set();
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(n){ return /\d/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+    });
+    var n;
+    while ((n = w.nextNode())){
+      var el = n.parentElement;
+      if (!el || vistos.has(el)) continue; vistos.add(el);
+      if (/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|CODE|PRE|text|tspan)$/.test(el.tagName) || el.isContentEditable) continue;
+      if (el.closest('svg,[data-no-fit]')) continue;
+      out.push(el);
+    }
+    return out;
+  }
+  var agendado = 0, rodando = false;
+  function ajustar(){
+    agendado = 0; rodando = true;
+    try {
+      // 1) volta tudo que foi reduzido ao tamanho original (se sobrar espaço, cresce de novo)
+      var antes = document.querySelectorAll('[' + ATTR + ']');
+      for (var i = 0; i < antes.length; i++){ antes[i].style.fontSize = antes[i].getAttribute(ATTR); antes[i].removeAttribute(ATTR); }
+      // 2) mede (só leitura)
+      var lista = candidatos(), mudar = [], grupos = new Map();
+      for (var j = 0; j < lista.length; j++){
+        var el = lista[j];
+        if (!el.getClientRects().length) continue;
+        var cs = getComputedStyle(el);
+        if (!/nowrap|pre/.test(cs.whiteSpace) || cs.visibility === 'hidden') continue;
+        var t = larguraTexto(el); if (!t) continue;
+        var b = bloco(el); if (!b) continue;
+        var r = b.el.getBoundingClientRect();
+        var dir = r.right - Math.max(parseFloat(b.s.paddingRight) || 0, 4) - 2;
+        var esq = r.left + Math.max(parseFloat(b.s.paddingLeft) || 0, 4) + 2;
+        var larg = t.right - t.left, cabe = dir - Math.max(esq, Math.min(t.left, dir));
+        var fs = parseFloat(cs.fontSize), novo = fs;
+        if (!(t.right <= dir + 0.5 && t.left >= esq - 0.5) && cabe > 0 && larg > 0)
+          novo = Math.max(MIN_PX, fs * MIN_FRAC, Math.floor(fs * (cabe / larg) * 0.97 * 10) / 10);
+        // blocos irmãos (mesma linha de cartões) com o mesmo tipo de valor ficam com o mesmo tamanho
+        var pai = b.el.parentElement, chave = el.className + '|' + fs;
+        var g = grupos.get(pai); if (!g) { g = {}; grupos.set(pai, g); }
+        (g[chave] = g[chave] || []).push({ el: el, fs: fs, novo: novo });
+      }
+      grupos.forEach(function(g){
+        for (var c in g){
+          var itens = g[c], menor = Infinity;
+          for (var a = 0; a < itens.length; a++) menor = Math.min(menor, itens[a].novo);
+          for (var z = 0; z < itens.length; z++) if (menor < itens[z].fs - 0.2) mudar.push([itens[z].el, menor, itens[z].el.style.fontSize]);
+        }
+      });
+      // 3) aplica (só escrita)
+      for (var k = 0; k < mudar.length; k++){
+        mudar[k][0].setAttribute(ATTR, mudar[k][2] || '');
+        mudar[k][0].style.fontSize = mudar[k][1] + 'px';
+      }
+    } catch (e) {}
+    setTimeout(function(){ rodando = false; }, 0);
+  }
+  function agendar(){ if (rodando || agendado) return; agendado = setTimeout(function(){ requestAnimationFrame(ajustar); }, 120); }
+  function iniciar(){
+    agendar();
+    new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+    window.addEventListener('resize', agendar);
+    window.addEventListener('orientationchange', agendar);
+    document.addEventListener('click', agendar, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(agendar);
+    window.addEventListener('load', agendar);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script>
 </body>
 </html>
