@@ -156,16 +156,47 @@ function somaOutros(lista){
 }
 
 /* ---------- Persistência dos campos fixos ---------- */
+/* ---------- Holerites reais (histórico conferido) ---------- */
+// Cada mês: o que saiu de fato no contracheque. Serve para médias (líquido, variáveis, FGTS)
+// e para conferir a estimativa. Meses de férias não entram nas médias.
+let HIST = [];
+function histNormais(){ return HIST.filter(h => !h.ferias); }
+function histMedias(){
+  const n = histNormais(); if (!n.length) return null;
+  const m = (f) => n.reduce((a, h) => a + (+f(h) || 0), 0) / n.length;
+  return { n: n.length, liquido: m(h => (+h.adiantamento || 0) + (+h.pagamento || 0)), variaveis: m(h => (+h.bruto || 0) - (+h.salario || 0)),
+           bruto: m(h => h.bruto), fgts: m(h => h.fgts), descVar: m(h => (+h.farmacia || 0) + (+h.medico || 0) + (+h.refeicao || 0)) };
+}
+function renderHist(){
+  const box = $('listaHist'); if (!box) return;
+  const l = HIST.slice().sort((a, b) => b.mes.localeCompare(a.mes));
+  if (!l.length){ box.innerHTML = '<div class="vazio">Nenhum holerite registrado ainda.</div>'; $('histMedia').textContent = ''; return; }
+  const nomeMes = (k) => { const [y, m] = k.split('-').map(Number); return MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1) + ' ' + y; };
+  let html = l.map(h => {
+    const liq = (+h.adiantamento || 0) + (+h.pagamento || 0);
+    const sub = h.ferias ? (h.obs || 'Mês de férias') : `Bruto ${brl(h.bruto)} · variáveis ${brl((+h.bruto || 0) - (+h.salario || 0))}${h.horasHE ? ' · ' + fmt(h.horasHE).replace(',00', '') + ' h extras' : ''}`;
+    return `<div class="row"><div class="av"><span class="ms">${h.ferias ? 'beach_access' : 'receipt_long'}</span></div><div class="tx"><b>${nomeMes(h.mes)}</b><small>${escapeHtml(sub)}</small></div><div class="val"><b>${brl(liq)}</b><small>FGTS ${brl(h.fgts)}</small></div></div>`;
+  }).join('');
+  const md = histMedias();
+  if (md){
+    html += `<div class="row total"><div class="tx"><b>Média (${md.n} ${md.n === 1 ? 'mês normal' : 'meses normais'})</b><small>Variáveis ${brl(md.variaveis)} · farmácia, Unimed e refeição ${brl(md.descVar)}</small></div><div class="val"><b>${brl(md.liquido)}</b><small>FGTS ${brl(md.fgts)}</small></div></div>`;
+    $('histMedia').textContent = 'líquido médio ' + brl(md.liquido);
+  } else $('histMedia').textContent = '';
+  box.innerHTML = html;
+}
+
 function coletarDadosFixos(){
   const dados = {};
   FIXED_FIELD_IDS.forEach(id => { dados[id] = $(id).value; });
   FIXED_TOGGLE_IDS.forEach(id => { dados[id] = $(id).checked; });
+  dados.historico = HIST;
   return dados;
 }
 function aplicarDadosFixos(dados){
   if (!dados) return;
   FIXED_FIELD_IDS.forEach(id => { if (dados[id] !== undefined && dados[id] !== '') $(id).value = dados[id]; });
   FIXED_TOGGLE_IDS.forEach(id => { if (dados[id] !== undefined) $(id).checked = dados[id]; });
+  if (Array.isArray(dados.historico)){ HIST = dados.historico.filter(h => h && /^\d{4}-\d{2}$/.test(h.mes || '')); renderHist(); }
   formatarCamposDinheiro($('overlay'));
   $('sindicatoPctWrap').style.display = $('ativarSindicato').checked ? 'block' : 'none';
   if (dados.eventos && dados.eventos.mes === mesAtual() && Number(dados.eventos.atualizadoEm || 0) > Number(EV.atualizadoEm || 0)){
@@ -333,6 +364,7 @@ function publicarResumo(){
     salarioBase: r2(ultimoCalculo.salarioBase),
     // remuneração para férias, 13º e rescisão: salário + média de variáveis dos últimos 12 meses
     remuneracao: r2(ultimoCalculo.salarioBase + num('mediaVariaveis')),
+    liquidoMedioReal: (() => { const m = histMedias(); return m ? r2(m.liquido) : null; })(),
     bruto: r2(ultimoCalculo.totalProventos),
     fgts: r2(ultimoCalculo.fgts),
     extras: extrasDoMes().map(e => ({ tipo: e.tipo, desc: e.desc, valor: e.valor, data: e.data || null })),
@@ -502,6 +534,7 @@ aplicarTema((() => { try { return localStorage.getItem('app_tema') || 'auto'; } 
 /* ---------- Inicializar ---------- */
 document.querySelectorAll('#overlay input.money').forEach(mascaraDinheiro);
 carregarCamposFixos();
+renderHist();
 $('sindicatoPctWrap').style.display = $('ativarSindicato').checked ? 'block' : 'none';
 calcular();
 
@@ -635,7 +668,7 @@ $('importFile').addEventListener('change', async (evt) => {
   reader.onload = () => {
     try {
       const dados = JSON.parse(reader.result);
-      const validos = [...FIXED_FIELD_IDS, ...FIXED_TOGGLE_IDS];
+      const validos = [...FIXED_FIELD_IDS, ...FIXED_TOGGLE_IDS, 'historico'];
       if (!Object.keys(dados).some(k => validos.includes(k))) throw new Error('Nenhum campo reconhecido.');
       aplicarDadosFixos(dados); salvarCamposFixos(); calcular(); fecharTools();
       avisar('Dados importados.');

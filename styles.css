@@ -203,10 +203,11 @@ input,select{font:inherit;color:inherit;}
   .hero .row3 span{font-size:12.5px;}
   .hero .row3 b{font-size:18px;margin-top:3px;}
   .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;padding:0 var(--pad);
-    grid-template-areas:"sr sd" "cr cd" "se se" "eg eg" "sy sy";}
+    grid-template-areas:"sr sd" "cr cd" "se se" "eg eg" "sh sh" "ch ch" "sy sy";}
   .cols > *{margin-left:0;margin-right:0;}
   .a-sr{grid-area:sr}.a-sd{grid-area:sd}.a-cr{grid-area:cr;display:flex;flex-direction:column}.a-cd{grid-area:cd}
   .a-se{grid-area:se}.a-eg{grid-area:eg}.a-sy{grid-area:sy}.a-bt{display:none;}
+  .a-sh{grid-area:sh}.a-ch{grid-area:ch}
   .a-cr .vazio{flex:1;display:grid;place-items:center;}
   .evgrid{grid-template-columns:repeat(4,1fr);gap:16px;}
   .hint{margin-top:18px;}
@@ -244,3 +245,4 @@ input,select{font:inherit;color:inherit;}
 .conta-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
 .conta-linha .section-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sair-sm{flex:none;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+#listaHist .tx small{white-space:normal;overflow:visible;text-overflow:clip;}
