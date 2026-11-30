@@ -119,7 +119,8 @@
       <div class="grid2">
         <div class="field"><label for="diasTrabalhados">Dias trabalhados</label><input type="text" id="diasTrabalhados" inputmode="numeric" placeholder="30"></div>
         <div class="field"><label for="dependentes">Dependentes</label><input type="text" id="dependentes" inputmode="numeric" placeholder="0"></div>
-        <div class="field full"><label for="domingosFeriados">Domingos e feriados no mês</label><input type="text" id="domingosFeriados" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="domingosFeriados">Domingos e feriados</label><input type="text" id="domingosFeriados" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="mediaVariaveis">Média de variáveis (12m)</label><input type="text" class="money" id="mediaVariaveis" inputmode="numeric" placeholder="0,00"></div>
       </div>
       </div>
       <div class="grp o5"><div class="section-title"><span class="ms">savings</span>13º recebido no ano (registro)</div>
@@ -149,13 +150,14 @@
         <div class="field"><label for="despesasMedicas">Despesas médicas</label><input type="text" class="money" id="despesasMedicas" inputmode="numeric" placeholder="0,00"></div>
         <div class="field"><label for="refeicao">Refeição</label><input type="text" class="money" id="refeicao" inputmode="numeric" placeholder="0,00"></div>
         <div class="field"><label for="fretado">Fretado (VT)</label><input type="text" class="money" id="fretado" inputmode="numeric" placeholder="0,00"></div>
+        <div class="field"><label for="academia">Academia</label><input type="text" class="money" id="academia" inputmode="numeric" placeholder="0,00"></div>
         <div class="field"><label for="valeAlimentacaoPct">Vale alimentação (%)</label><input type="text" id="valeAlimentacaoPct" inputmode="decimal" placeholder="10"></div>
       </div>
       </div>
       <div class="grp o4"><div class="section-title"><span class="ms">toggle_on</span>Opções do mês</div>
       <p class="section-note">Ficam marcadas de um mês para o outro.</p>
       <div class="toggle-row"><span>Descontar adiantamento (40% do salário)</span><label class="switch"><input type="checkbox" id="ativarAdiantamento"><span class="slider"></span></label></div>
-      <div class="toggle-row"><span>Descontar previdência privada (VGBL)</span><label class="switch"><input type="checkbox" id="ativarPrevPrivada"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Descontar previdência privada (PGBL)</span><label class="switch"><input type="checkbox" id="ativarPrevPrivada"><span class="slider"></span></label></div>
       <div class="toggle-row"><span>Descontar mensalidade sindical</span><label class="switch"><input type="checkbox" id="ativarSindicato"><span class="slider"></span></label></div>
       <div class="field" id="sindicatoPctWrap" style="margin-top:10px; display:none;"><label for="sindicatoPct">Mensalidade sindical (%)</label><input type="text" id="sindicatoPct" inputmode="decimal" placeholder="0"></div>
       </div>
@@ -301,7 +303,7 @@
 <div id="toast"><span class="ms">check_circle</span><span id="toastMsg"></span></div>
 
 <script type="module" src="cloud-sync.js?v=3"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 /* Ajuste automático de texto (29/11/2026, pedido do João): número ou texto numa linha só
    (white-space: nowrap) que passa da borda do bloco diminui a letra só o necessário para caber.

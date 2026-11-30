@@ -21,14 +21,14 @@ const PLR_TABLE = [
 ];
 const DESCONTO_SIMPLIFICADO = 607.20;  // 25% de 2.428,80 — usa o que for melhor entre ele e as deduções legais
 const DEDUCAO_DEPENDENTE = 189.59;
-const UNIDADE_REF_KLABIN = 4736;     // base para "PACK Básico VGBL" (é VGBL, não reduz a base do IR)
+const UNIDADE_REF_KLABIN = 4736;     // base para "PACK Básico PGBL" (é PGBL: reduz a base do IR, conferido no holerite de set/2026)
 const PISO_SALARIAL      = 2020;     // base para mensalidade sindical
 const CESTA_ALIMENTOS    = 550;      // base para vale alimentação
 
 // Campos "lembrados" de um mês para o outro
 const FIXED_FIELD_IDS = [
   'salarioBase', 'diasTrabalhados', 'dependentes', 'domingosFeriados',
-  'odonto', 'refeicao', 'fretado', 'valeAlimentacaoPct', 'sindicatoPct',
+  'odonto', 'refeicao', 'fretado', 'valeAlimentacaoPct', 'sindicatoPct', 'academia', 'mediaVariaveis',
   'decimoTerceiroParcela1', 'decimoTerceiroParcela2'
 ];
 const FIXED_TOGGLE_IDS = ['ativarAdiantamento', 'ativarPrevPrivada', 'ativarSindicato'];
@@ -110,9 +110,10 @@ function dadosBase(){
 function calcFerias(p){
   const { sal, deps } = dadosBase();
   const dias = Math.min(30, Math.max(0, +p.dias || 0)), vend = Math.min(10, Math.max(0, +p.vendidos || 0));
-  const diaria = (sal + (+p.media || 0)) / 30;
+  const media = +p.media > 0 ? +p.media : num('mediaVariaveis');   // sem média no evento, usa a média de 12 meses dos ajustes
+  const diaria = (sal + media) / 30;
   const fer = diaria * dias, terco = fer / 3, abono = diaria * vend, tercoAb = abono / 3;
-  const adiant13 = p.adiant13 ? (sal + (+p.media || 0)) / 2 : 0;
+  const adiant13 = p.adiant13 ? (sal + media) / 2 : 0;
   const inss = calcINSS(fer + terco);
   const b = baseIR(fer + terco, inss + deps * DEDUCAO_DEPENDENTE);
   const ir = irComBase(b.base, fer + terco);
@@ -128,7 +129,7 @@ function calcFerias(p){
 function calcDecimo(p){
   const { sal, deps } = dadosBase();
   const avos = Math.min(12, Math.max(0, +p.meses || 12));
-  const total = (sal + (+p.media || 0)) * avos / 12;
+  const total = (sal + (+p.media > 0 ? +p.media : num('mediaVariaveis'))) * avos / 12;
   const prim = total / 2;
   const inss = calcINSS(total);
   const ir = irComBase(Math.max(0, total - inss - deps * DEDUCAO_DEPENDENTE), total);   // tributação exclusiva, só deduções legais
@@ -196,7 +197,7 @@ function calcular(){
   const he50 = num('he50'), he70Diurna = num('he70Diurna'), he70Noturna = num('he70Noturna');
   const he100Diurna = num('he100Diurna'), he100Noturna = num('he100Noturna'), he100Feriado = num('he100Feriado');
   const horasAdNoturno = num('horasAdNoturno');
-  const odonto = num('odonto'), farmacia = num('farmacia'), despesasMedicas = num('despesasMedicas');
+  const odonto = num('odonto'), farmacia = num('farmacia'), despesasMedicas = num('despesasMedicas'), academia = num('academia');
   const refeicao = num('refeicao'), fretado = num('fretado'), valeAlimentacaoPct = num('valeAlimentacaoPct');
   const ativarAdiantamento = $('ativarAdiantamento').checked;
   const ativarPrevPrivada  = $('ativarPrevPrivada').checked;
@@ -215,8 +216,9 @@ function calcular(){
   const diasNaoDSR = 30 - domingosFeriados;
   const reflexoHeDSR = diasNaoDSR > 0 ? (he50v + he70D + he70N + he100D + he100N + he100Fer) / diasNaoDSR * domingosFeriados : 0;
   const adicionalNoturno40 = (salario / 180) * 0.4 * horasAdNoturno;
-  const reflexoAdNoturnoDSR = diasNaoDSR > 0 ? adicionalNoturno40 / diasNaoDSR * domingosFeriados : 0;
   const adicionalNoturno40He = (he70N + he100N) * 0.4;
+  // o reflexo no DSR é sobre todo o adicional noturno, inclusive o das HE (como no holerite da Klabin)
+  const reflexoAdNoturnoDSR = diasNaoDSR > 0 ? (adicionalNoturno40 + adicionalNoturno40He) / diasNaoDSR * domingosFeriados : 0;
 
   const totalProventos = salario + he50v + he70D + he70N + he100D + he100N + he100Fer
     + reflexoHeDSR + adicionalNoturno40 + reflexoAdNoturnoDSR + adicionalNoturno40He + outros.trib;
@@ -229,9 +231,10 @@ function calcular(){
   const adiantamento = ativarAdiantamento ? 0.4 * salarioBase : 0;
   const valeAlimentacao = CESTA_ALIMENTOS * (valeAlimentacaoPct / 100);
   const outrosDescontosSemIRRF = inss + prevPrivada + mensalidadeSindical + adiantamento
-    + odonto + farmacia + despesasMedicas + refeicao + fretado + valeAlimentacao;
+    + odonto + farmacia + despesasMedicas + refeicao + fretado + valeAlimentacao + academia;
 
-  const b = baseIR(totalProventos, inss + dependentes * DEDUCAO_DEPENDENTE);
+  // PGBL reduz a base do IR (até 12% do rendimento tributável)
+  const b = baseIR(totalProventos, inss + dependentes * DEDUCAO_DEPENDENTE + Math.min(prevPrivada, totalProventos * 0.12));
   const fgts = totalProventos * 0.08 + (fe ? fe.fgts : 0);
 
   ultimoCalculo = { totalProventos, isentos: outros.isento, outrosDescontosSemIRRF, fgts, inss,
@@ -328,6 +331,8 @@ function publicarResumo(){
     liquido: r2(ultimoCalculo.liquido),
     // 30/11/2026: para os Cenários do Patrimônio (verbas de rescisão e FGTS)
     salarioBase: r2(ultimoCalculo.salarioBase),
+    // remuneração para férias, 13º e rescisão: salário + média de variáveis dos últimos 12 meses
+    remuneracao: r2(ultimoCalculo.salarioBase + num('mediaVariaveis')),
     bruto: r2(ultimoCalculo.totalProventos),
     fgts: r2(ultimoCalculo.fgts),
     extras: extrasDoMes().map(e => ({ tipo: e.tipo, desc: e.desc, valor: e.valor, data: e.data || null })),
