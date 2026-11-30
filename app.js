@@ -326,6 +326,10 @@ function publicarResumo(){
     mes: mesAtual(),
     adiantamento: r2(ultimoCalculo.adiantamento),
     liquido: r2(ultimoCalculo.liquido),
+    // 30/11/2026: para os Cenários do Patrimônio (verbas de rescisão e FGTS)
+    salarioBase: r2(ultimoCalculo.salarioBase),
+    bruto: r2(ultimoCalculo.totalProventos),
+    fgts: r2(ultimoCalculo.fgts),
     extras: extrasDoMes().map(e => ({ tipo: e.tipo, desc: e.desc, valor: e.valor, data: e.data || null })),
     atualizadoEm: Date.now()
   };
