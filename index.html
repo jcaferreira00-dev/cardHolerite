@@ -18,16 +18,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
+<script src="portao.js" data-titulo="Holerite" data-icone="icon-192.png"></script>
 <div class="app">
 
   <header class="top">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3h8.5l4.5 4.5V21h-13z"/><path d="M14 3v4.5h4.5"/><path d="M14 11.3h-2.6a1.4 1.4 0 0 0 0 2.8h1.4a1.4 1.4 0 0 1 0 2.8H10M12.2 10.2v1.1M12.2 17v1.1"/></svg></div>
     <div class="t"><h1>Holerite</h1><p id="subtitulo">Estimativa do mês</p></div>
-    <button class="btn pri hbtn" type="button" onclick="document.getElementById('openModal').click()"><span class="ms">tune</span>Personalizar cálculo</button>
-    <button class="ibtn" id="btnTools" aria-label="Ferramentas"><span class="ms">settings</span></button>
+    <button class="btn pri hbtn" type="button" onclick="document.getElementById('openModal').click()"><span class="ms">calculate</span>Personalizar cálculo</button>
+    <button class="ibtn" id="btnTools" aria-label="Ferramentas"><span class="ms">tune</span></button>
   </header>
 
   <!-- NÚMERO PRINCIPAL -->
@@ -57,7 +58,7 @@
   </div>
 
   <!-- AJUSTES -->
-  <div class="sec a-sd"><span class="ms">tune</span>Detalhes do cálculo</div>
+  <div class="sec a-sd"><span class="ms">receipt_long</span>Detalhes do cálculo</div>
   <div class="card a-cd">
     <div class="row">
       <div class="av"><span class="ms">account_balance</span></div>
@@ -82,7 +83,7 @@
     </div>
   </div>
 
-  <div class="pad a-bt"><button class="btn pri" id="openModal"><span class="ms">tune</span>Personalizar cálculo</button></div>
+  <div class="pad a-bt"><button class="btn pri" id="openModal"><span class="ms">calculate</span>Personalizar cálculo</button></div>
 
   <div class="card syncc a-sy" id="syncCard" style="display:none">
     <div class="row">
@@ -257,9 +258,8 @@
       <button class="sheet-close" id="closeTools" aria-label="Fechar"><span class="ms">close</span></button>
     </div>
     <div class="sheet-body">
-      <div class="section-title"><span class="ms">cloud</span>Sincronização</div>
-      <p class="section-note" id="syncStatusText">Seus dados estão salvos só neste aparelho.</p>
-      <button class="btn pri" id="btnAuthAction" style="width:100%;margin-bottom:18px">Entrar / criar conta</button>
+      <div class="section-title"><span class="ms">cloud</span>Conta</div>
+      <div class="conta-linha"><p class="section-note" id="syncStatusText" style="margin:0">Seus dados estão salvos só neste aparelho.</p><button class="sair-sm" id="btnAuthAction">Sair</button></div>
 
       <div class="section-title"><span class="ms">contrast</span>Tema</div>
       <div class="seg" id="temaSeg" style="margin-bottom:18px"><button type="button" data-tema="auto">Automático</button><button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Escuro</button></div>
@@ -299,7 +299,7 @@
 <div id="toast"><span class="ms">check_circle</span><span id="toastMsg"></span></div>
 
 <script type="module" src="cloud-sync.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 /* Ajuste automático de texto (29/11/2026, pedido do João): número ou texto numa linha só
    (white-space: nowrap) que passa da borda do bloco diminui a letra só o necessário para caber.

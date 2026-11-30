@@ -239,3 +239,8 @@ input,select{font:inherit;color:inherit;}
   .confirm-box{max-width:440px;border-radius:24px;padding:28px 24px 20px;}
   .confirm-box::before{display:none;}
 }
+
+/* 30/11/2026: login obrigatório (portao.js) — conta só com o botão de sair */
+.conta-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+.conta-linha .section-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sair-sm{flex:none;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}

@@ -518,11 +518,12 @@ toolsOverlay.addEventListener('click', (e) => { if (e.target === toolsOverlay) f
 
 function atualizarTextoSync(){
   if (CURRENT_UID){
-    syncStatusText.innerHTML = `Conectado como <b>${escapeHtml(CURRENT_USER_EMAIL)}</b>. Sincroniza entre aparelhos e envia o resumo ao app Contas.`;
-    btnAuthAction.textContent = 'Sair da conta';
+    syncStatusText.innerHTML = `Conectado como <b>${escapeHtml(CURRENT_USER_EMAIL)}</b>`;
+    btnAuthAction.textContent = 'Sair';
+    btnAuthAction.style.display = '';
   } else {
     syncStatusText.textContent = 'Seus dados estão salvos só neste aparelho.';
-    btnAuthAction.textContent = 'Entrar / criar conta';
+    btnAuthAction.style.display = 'none';   // login agora é na tela de entrada (portao.js)
   }
 }
 btnAuthAction.addEventListener('click', () => {
