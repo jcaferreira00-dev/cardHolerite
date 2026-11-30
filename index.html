@@ -120,6 +120,11 @@
         <label for="salarioBase">Salário base</label>
         <input type="text" class="money" id="salarioBase" inputmode="numeric" placeholder="0,00">
       </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label for="reajustePct">Reajuste (%)</label><input type="text" id="reajustePct" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="reajusteDesde">A partir do mês</label><input type="month" id="reajusteDesde"></div>
+      </div>
+      <p class="section-note" id="reajNota" style="margin:8px 0 14px"></p>
       <div class="grid2">
         <div class="field"><label for="diasTrabalhados">Dias trabalhados</label><input type="text" id="diasTrabalhados" inputmode="numeric" placeholder="30"></div>
         <div class="field"><label for="dependentes">Dependentes</label><input type="text" id="dependentes" inputmode="numeric" placeholder="0"></div>
@@ -155,7 +160,8 @@
         <div class="field"><label for="refeicao">Refeição</label><input type="text" class="money" id="refeicao" inputmode="numeric" placeholder="0,00"></div>
         <div class="field"><label for="fretado">Fretado (VT)</label><input type="text" class="money" id="fretado" inputmode="numeric" placeholder="0,00"></div>
         <div class="field"><label for="academia">Academia</label><input type="text" class="money" id="academia" inputmode="numeric" placeholder="0,00"></div>
-        <div class="field"><label for="valeAlimentacaoPct">Vale alimentação (%)</label><input type="text" id="valeAlimentacaoPct" inputmode="decimal" placeholder="10"></div>
+        <div class="field"><label for="valeAlimentacaoValor">Vale alimentação (cartão)</label><input type="text" class="money" id="valeAlimentacaoValor" inputmode="numeric" placeholder="550,00"></div>
+        <div class="field"><label for="valeAlimentacaoPct">Desconto do vale (%)</label><input type="text" id="valeAlimentacaoPct" inputmode="decimal" placeholder="10"></div>
       </div>
       </div>
       <div class="grp o4"><div class="section-title"><span class="ms">toggle_on</span>Opções do mês</div>
@@ -307,7 +313,7 @@
 <div id="toast"><span class="ms">check_circle</span><span id="toastMsg"></span></div>
 
 <script type="module" src="cloud-sync.js?v=3"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script>
 /* Ajuste automático de texto (29/11/2026, pedido do João): número ou texto numa linha só
    (white-space: nowrap) que passa da borda do bloco diminui a letra só o necessário para caber.

@@ -29,6 +29,7 @@ const CESTA_ALIMENTOS    = 550;      // base para vale alimentação
 const FIXED_FIELD_IDS = [
   'salarioBase', 'diasTrabalhados', 'dependentes', 'domingosFeriados',
   'odonto', 'refeicao', 'fretado', 'valeAlimentacaoPct', 'sindicatoPct', 'academia', 'mediaVariaveis',
+  'valeAlimentacaoValor', 'reajustePct', 'reajusteDesde',
   'decimoTerceiroParcela1', 'decimoTerceiroParcela2'
 ];
 const FIXED_TOGGLE_IDS = ['ativarAdiantamento', 'ativarPrevPrivada', 'ativarSindicato'];
@@ -103,8 +104,13 @@ function salvarEventos(){
   if (CURRENT_UID && window.CloudSync) window.CloudSync.salvarNaNuvem(CURRENT_UID, { eventos: EV }).catch(() => setSyncIcon('erro'));
 }
 
+// Reajuste programado (ex.: acordo coletivo): do mês informado em diante, o cálculo usa o salário reajustado
+function salarioEfetivo(mes){
+  const base = num('salarioBase'), pct = num('reajustePct'), desde = ($('reajusteDesde') || {}).value || '';
+  return desde && pct > 0 && (mes || mesAtual()) >= desde ? Math.round(base * (1 + pct / 100) * 100) / 100 : base;
+}
 function dadosBase(){
-  return { sal: num('salarioBase'), deps: num('dependentes') };
+  return { sal: salarioEfetivo(), deps: num('dependentes') };
 }
 // Férias: recibo pago até 2 dias antes do início
 function calcFerias(p){
@@ -221,7 +227,10 @@ function carregarCamposFixos(){
 let ultimoCalculo = null;
 
 function calcular(){
-  const salarioBase = num('salarioBase');
+  const salarioBase = salarioEfetivo();
+  const reajN = $('reajNota');
+  if (reajN){ const pct = num('reajustePct'), desde = $('reajusteDesde').value, base = num('salarioBase');
+    reajN.textContent = pct > 0 && desde && base > 0 ? `Com ${String(pct).replace('.', ',')}% a partir de ${desde.slice(5)}/${desde.slice(0, 4)}: ${brl(Math.round(base * (1 + pct / 100) * 100) / 100)}${salarioBase !== base ? ' (já em uso no cálculo deste mês)' : ''}.` : ''; }
   const diasTrabalhados = num('diasTrabalhados') || 30;
   const dependentes = num('dependentes');
   const domingosFeriados = num('domingosFeriados');
@@ -260,7 +269,7 @@ function calcular(){
   const prevPrivada = ativarPrevPrivada ? Math.max(0, (salarioBase - UNIDADE_REF_KLABIN) * 0.9 / 10) : 0;
   const mensalidadeSindical = ativarSindicato ? PISO_SALARIAL * (sindicatoPct / 100) : 0;
   const adiantamento = ativarAdiantamento ? 0.4 * salarioBase : 0;
-  const valeAlimentacao = CESTA_ALIMENTOS * (valeAlimentacaoPct / 100);
+  const valeAlimentacao = (num('valeAlimentacaoValor') || CESTA_ALIMENTOS) * (valeAlimentacaoPct / 100);
   const outrosDescontosSemIRRF = inss + prevPrivada + mensalidadeSindical + adiantamento
     + odonto + farmacia + despesasMedicas + refeicao + fretado + valeAlimentacao + academia;
 
@@ -366,6 +375,7 @@ function publicarResumo(){
     remuneracao: r2(ultimoCalculo.salarioBase + num('mediaVariaveis')),
     liquidoMedioReal: (() => { const m = histMedias(); return m ? r2(m.liquido) : null; })(),
     bruto: r2(ultimoCalculo.totalProventos),
+    valeAlimentacao: r2(num('valeAlimentacaoValor') || CESTA_ALIMENTOS),   // benefício no cartão (não passa pelo banco)
     fgts: r2(ultimoCalculo.fgts),
     extras: extrasDoMes().map(e => ({ tipo: e.tipo, desc: e.desc, valor: e.valor, data: e.data || null })),
     atualizadoEm: Date.now()
