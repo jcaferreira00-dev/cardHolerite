@@ -173,7 +173,7 @@ function renderHist(){
   if (!l.length){ box.innerHTML = '<div class="vazio">Nenhum holerite registrado ainda.</div>'; $('histMedia').textContent = ''; return; }
   const nomeMes = (k) => { const [y, m] = k.split('-').map(Number); return MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1) + ' ' + y; };
   let html = l.map(h => {
-    const liq = (+h.adiantamento || 0) + (+h.pagamento || 0);
+    const liq = (+h.adiantamento || 0) + (+h.pagamento || 0) + (+h.feriasLiq || 0);   // feriasLiq: férias pagas antes, no mês de férias
     const sub = h.ferias ? (h.obs || 'Mês de férias') : `Bruto ${brl(h.bruto)} · variáveis ${brl((+h.bruto || 0) - (+h.salario || 0))}${h.horasHE ? ' · ' + fmt(h.horasHE).replace(',00', '') + ' h extras' : ''}`;
     return `<div class="row"><div class="av"><span class="ms">${h.ferias ? 'beach_access' : 'receipt_long'}</span></div><div class="tx"><b>${nomeMes(h.mes)}</b><small>${escapeHtml(sub)}</small></div><div class="val"><b>${brl(liq)}</b><small>FGTS ${brl(h.fgts)}</small></div></div>`;
   }).join('');
