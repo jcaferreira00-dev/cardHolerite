@@ -278,7 +278,7 @@ function calcular(){
   const fgts = totalProventos * 0.08 + (fe ? fe.fgts : 0);
 
   ultimoCalculo = { totalProventos, isentos: outros.isento, outrosDescontosSemIRRF, fgts, inss,
-                    baseIRAuto: b.base, simplificado: b.simplificado, adiantamento, salarioBase };
+                    baseIRAuto: b.base, simplificado: b.simplificado, adiantamento, salarioBase, prevPrivada };
   $('baseIRValor').value = fmt(b.base);
   aplicarBaseIR(b.base);
   atualizarDecimoTerceiro();
@@ -377,6 +377,8 @@ function publicarResumo(){
     bruto: r2(ultimoCalculo.totalProventos),
     valeAlimentacao: r2(num('valeAlimentacaoValor') || CESTA_ALIMENTOS),   // benefício no cartão (não passa pelo banco)
     fgts: r2(ultimoCalculo.fgts),
+    // 30/11/2026: contribuição do PACK (participante); a Klabin deposita mais 150% (metas de longo prazo do Patrimônio)
+    pack: r2(ultimoCalculo.prevPrivada || 0),
     extras: extrasDoMes().map(e => ({ tipo: e.tipo, desc: e.desc, valor: e.valor, data: e.data || null })),
     atualizadoEm: Date.now()
   };
