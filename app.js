@@ -648,6 +648,7 @@ window.addEventListener('cloudsync-pronto', () => {
         window.CloudSync.salvarNaNuvem(user.uid, coletarDadosFixos()).catch(() => {});
       }
       calcular();
+      if (leuNuvem) aplicarCaixa();   // pacote enviado pelo Nexo, depois de ter os dados da nuvem
       mostrarSyncCard(!!(nuvem && nuvem.resumo));
       window.CloudSync.ouvirMudancas(user.uid, (dados) => {
         setSyncIcon('synced');
@@ -661,6 +662,26 @@ window.addEventListener('cloudsync-pronto', () => {
     }
   });
 });
+
+/* ---------- Pacote enviado pelo Nexo (caixa.js): pacotes_usuarios/{uid}.holerite ----------
+   Traz campos fixos (salário, reajuste, descontos…) e holerites reais; só troca o que vier no pacote. */
+let caixaFeita = false;
+async function aplicarCaixa(){
+  if (caixaFeita) return; caixaFeita = true;
+  try {
+    if (!window.Caixa) await new Promise(r => { window.addEventListener('caixa-pronta', r, { once: true }); setTimeout(r, 4000); });
+    if (!window.Caixa) return;
+    const p = await window.Caixa.ler('holerite'); if (!p) return;
+    const d = Object.assign({}, p.dados);
+    if (Array.isArray(d.historico)){   // junta os holerites reais por mês, sem apagar os que você já tinha
+      const m = {}; HIST.concat(d.historico).forEach(h => { if (h && h.mes) m[h.mes] = h; });
+      d.historico = Object.values(m).sort((a, b) => a.mes.localeCompare(b.mes));
+    }
+    aplicarDadosFixos(d); salvarCamposFixos(); calcular();
+    await window.Caixa.marcar('holerite');
+    avisar('Pacote do Nexo aplicado' + (p.resumo ? ': ' + p.resumo : '.'));
+  } catch (e) { console.warn('Caixa de entrada:', e); }
+}
 
 /* ---------- Exportar / importar / excluir ---------- */
 $('btnExportar').addEventListener('click', () => {
