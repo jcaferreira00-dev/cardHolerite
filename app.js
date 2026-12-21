@@ -180,7 +180,7 @@ function renderHist(){
   const nomeMes = (k) => { const [y, m] = k.split('-').map(Number); return MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1) + ' ' + y; };
   let html = l.map(h => {
     const liq = (+h.adiantamento || 0) + (+h.pagamento || 0) + (+h.feriasLiq || 0);   // feriasLiq: férias pagas antes, no mês de férias
-    const sub = h.ferias ? (h.obs || 'Mês de férias') : `Bruto ${brl(h.bruto)} · variáveis ${brl((+h.bruto || 0) - (+h.salario || 0))}${h.horasHE ? ' · ' + fmt(h.horasHE).replace(',00', '') + ' h extras' : ''}`;
+    const sub = (h.ferias || h.parcial) ? (h.obs || (h.ferias ? 'Mês de férias' : 'Mês incompleto')) : `Bruto ${brl(h.bruto)} · variáveis ${brl((+h.bruto || 0) - (+h.salario || 0))}${h.horasHE ? ' · ' + fmt(h.horasHE).replace(',00', '') + ' h extras' : ''}`;
     // impostos do mês e pagamentos à parte (PPR, 13º), quando o registro trouxer
     const imp = [['IR', h.irrf], ['INSS', h.inss], ['IR férias', h.feriasIrrf]].filter(x => +x[1] > 0).map(x => `${x[0]} ${brl(x[1])}`);
     const ext = (h.extras || []).map(x => `${escapeHtml(x.nome)}: bruto ${brl(x.bruto)} · líquido ${brl(x.liquido)}${+x.irrf > 0 ? ' · IR ' + brl(x.irrf) : ''}`);
