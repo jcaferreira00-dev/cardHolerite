@@ -166,7 +166,7 @@ function somaOutros(lista){
 // Cada mês: o que saiu de fato no contracheque. Serve para médias (líquido, variáveis, FGTS)
 // e para conferir a estimativa. Meses de férias não entram nas médias.
 let HIST = [];
-function histNormais(){ return HIST.filter(h => !h.ferias); }
+function histNormais(){ return HIST.filter(h => !h.ferias && !h.parcial); }
 function histMedias(){
   const n = histNormais(); if (!n.length) return null;
   const m = (f) => n.reduce((a, h) => a + (+f(h) || 0), 0) / n.length;
@@ -181,7 +181,11 @@ function renderHist(){
   let html = l.map(h => {
     const liq = (+h.adiantamento || 0) + (+h.pagamento || 0) + (+h.feriasLiq || 0);   // feriasLiq: férias pagas antes, no mês de férias
     const sub = h.ferias ? (h.obs || 'Mês de férias') : `Bruto ${brl(h.bruto)} · variáveis ${brl((+h.bruto || 0) - (+h.salario || 0))}${h.horasHE ? ' · ' + fmt(h.horasHE).replace(',00', '') + ' h extras' : ''}`;
-    return `<div class="row"><div class="av"><span class="ms">${h.ferias ? 'beach_access' : 'receipt_long'}</span></div><div class="tx"><b>${nomeMes(h.mes)}</b><small>${escapeHtml(sub)}</small></div><div class="val"><b>${brl(liq)}</b><small>FGTS ${brl(h.fgts)}</small></div></div>`;
+    // impostos do mês e pagamentos à parte (PPR, 13º), quando o registro trouxer
+    const imp = [['IR', h.irrf], ['INSS', h.inss], ['IR férias', h.feriasIrrf]].filter(x => +x[1] > 0).map(x => `${x[0]} ${brl(x[1])}`);
+    const ext = (h.extras || []).map(x => `${escapeHtml(x.nome)}: bruto ${brl(x.bruto)} · líquido ${brl(x.liquido)}${+x.irrf > 0 ? ' · IR ' + brl(x.irrf) : ''}`);
+    const det = (imp.length ? [imp.join(' · ')] : []).concat(ext).map(t => `<small class="det">${t}</small>`).join('');
+    return `<div class="row"><div class="av"><span class="ms">${h.ferias ? 'beach_access' : 'receipt_long'}</span></div><div class="tx"><b>${nomeMes(h.mes)}</b><small>${escapeHtml(sub)}</small>${det}</div><div class="val"><b>${brl(liq)}</b><small>FGTS ${brl(h.fgts)}</small></div></div>`;
   }).join('');
   const md = histMedias();
   if (md){
