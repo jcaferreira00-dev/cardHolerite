@@ -369,10 +369,12 @@ $('decimoTerceiroParcela2').addEventListener('input', atualizarDecimoTerceiro);
 let timerResumo = null;
 function publicarResumo(){
   if (!ultimoCalculo || !(ultimoCalculo.salarioBase > 0)) return;
+  // 24/12/2026: quando o holerite real do mês já está no histórico, o Contas recebe o valor real, não a projeção
+  const real = HIST.find(h => h.mes === mesAtual() && !h.parcial && +h.pagamento > 0);
   const resumo = {
     mes: mesAtual(),
-    adiantamento: r2(ultimoCalculo.adiantamento),
-    liquido: r2(ultimoCalculo.liquido),
+    adiantamento: r2(real ? +real.adiantamento || 0 : ultimoCalculo.adiantamento),
+    liquido: r2(real ? +real.pagamento : ultimoCalculo.liquido),
     // 30/11/2026: para os Cenários do Patrimônio (verbas de rescisão e FGTS)
     salarioBase: r2(ultimoCalculo.salarioBase),
     // remuneração para férias, 13º e rescisão: salário + média de variáveis dos últimos 12 meses
@@ -683,7 +685,7 @@ async function aplicarCaixa(){
       const m = {}; HIST.concat(d.historico).forEach(h => { if (h && h.mes) m[h.mes] = h; });
       d.historico = Object.values(m).sort((a, b) => a.mes.localeCompare(b.mes));
     }
-    aplicarDadosFixos(d); salvarCamposFixos(); calcular();
+    aplicarDadosFixos(d); salvarCamposFixos(); calcular(); publicarResumo();
     await window.Caixa.marcar('holerite');
     avisar('Pacote do Nexo aplicado' + (p.resumo ? ': ' + p.resumo : '.'));
   } catch (e) { console.warn('Caixa de entrada:', e); }
